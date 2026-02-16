@@ -215,7 +215,5 @@ gcc lex.yy.c -o q3 -lfl
 
 ---
 
-## Author
-Shivankit Jaiswal (2301204)  
-Assignment 3 - Compiler Lab  
-Date: February 16, 2026
+
+
