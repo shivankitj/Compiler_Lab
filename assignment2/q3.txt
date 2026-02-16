@@ -1,0 +1,119 @@
+
+ 1. Regular Expressions and DFA (Deterministic Finite Automaton)
+
+ Regular Expression Patterns
+
+ Pattern  Meaning  Purpose 
+
+ "<"[a-zA-Z][a-zA-Z0-9]*">"     => Opening tag with no attributes => <html>, <body> 
+ "<"[a-zA-Z][a-zA-Z0-9]*[ \t][^>]*">"   => Opening tag with attributes => <div class="...">, <a href="...">
+ "</"[a-zA-Z][a-zA-Z0-9]*">"    => Closing tag | </html>, </body> 
+
+
+DFA Explanation
+
+States:
+  q0: Outside HTML tags (normal text/whitespace)
+  q1: Inside HTML opening tag declaration
+  q2: Accepting state for complete tag
+
+Transitions for Opening Tags (without attributes):
+  q0 --(<)--> q1
+  q1 --([a-zA-Z])--> q1
+  q1 --([a-zA-Z0-9])--> q1
+  q1 --(>)--> q2 (ACCEPT - extract tag name)
+  q2 --(any)--> q0
+
+Transitions for Opening Tags (with attributes):
+  q0 --(<)--> q1
+  q1 --([a-zA-Z])--> q1
+  q1 --([a-zA-Z0-9])--> q1
+  q1 --([space/tab])--> q1 (attribute section begins)
+  q1 --([^>])--> q1 (consume attribute characters)
+  q1 --(>)--> q2 (ACCEPT - extract tag name)
+  q2 --(any)--> q0
+
+Transitions for Closing Tags:
+  q0 --(</)--→ q1
+  q1 --([a-zA-Z])--→ q1
+  q1 --([a-zA-Z0-9])--→ q1
+  q1 --(>)--→ q2 (ACCEPT - extract tag name)
+  q2 --(any)--→ q0
+
+
+ Regex Detailed Breakdown
+
+ Pattern 1: Simple Opening Tag
+regex
+"<"[a-zA-Z][a-zA-Z0-9]*">"
+  ─ "<"          ->  Literal less-than sign
+  ─ [a-zA-Z]     ->  First character must be letter (required for valid HTML)
+  ─ [a-zA-Z0-9]* ->  Zero or more alphanumeric characters (tag name continuation)
+  ─ ">"          ->  Literal greater-than sign
+
+
+Examples: <html>, <div>, <p>, <body>
+
+Pattern 2: Opening Tag with Attributes
+regex
+"<"[a-zA-Z][a-zA-Z0-9]*[ \t][^>]*">"
+  ─ "<"          -> literal less-than sign
+  ─ [a-zA-Z]     -> first character must be letter
+  ─ [a-zA-Z0-9]* -> Zero or more alphanumeric characters
+  ─ [ \t]        -> space or tab character (attribute separator)
+  ─ [^>]*        -> Any character except '>' (zero or more)
+  ─ ">"          -> Literal greater-than sign
+
+
+Examples: 
+    <div class="container">
+    <a href="example.com">
+    <img src="image.png" alt="test">
+
+Pattern 3: Closing Tag
+ regex
+"</"[a-zA-Z][a-zA-Z0-9]*">"
+ ─ "</"         -> Literal less-than sign followed by forward slash
+ ─ [a-zA-Z]     -> First character must be letter
+ ─ [a-zA-Z0-9]* -> Zero or more alphanumeric characters
+ ─ ">"          -> Literal greater-than sign
+
+
+
+
+2. Program Logic and Rules
+
+ Data Structure for Tag Counting
+
+struct TagCount {
+    char tagName[50];      // Name of the HTML tag
+    int count;             // Occurrence count
+};
+
+struct TagCount tags[MAX_TAGS];  // Array to store up to 100 unique tags
+int tagCount = 0;               // Number of unique tags found
+
+
+Core Function: `addTag(char *tagName)`
+
+Algorithm:
+1. iterate through existing tags array
+    ─ If tag name matches existing entry
+        ─ Increment count and return
+    - If tag not found
+2. add new tag to array
+    ─ copy tag name to new entry
+    ─ Set count to 1
+    ─ Increment tagCount
+
+
+ LEX Rules Explanation
+
+ Rule           Pattern         Action                   Purpose 
+
+ 1 => Opening tag (no attr)  => Extract tag name using sscanf, call addTag() => Count simple tags 
+ 2 => Opening tag (with attr)   =>  Extract tag name using sscanf, call addTag() => Count tags with attributes 
+ 3 => Closing tag        =>          Extract tag name using sscanf, call addTag() => Count closing tags 
+ 4 => Whitespace  [ \t\n]` =>       Skip        => Ignore spacing 
+ 5 => Any other  .  =>          Skip            =>      Ignore non-tag content 
+

@@ -1,0 +1,62 @@
+Java comment remover :Report
+
+Overview
+This LEX program removes single-line ( //) and multi-line 
+( /* */ ) comments from Java source code while preserving the actual Java code structure.
+
+
+1. Regular Expressions and DFA (Deterministic Finite Automaton)
+
+    Regular expression patterns
+
+ Pattern            Meaning                         DFA State 
+
+ "/*" =>        Matches opening of multi-line comment  => q0 → q1 (enter comment state) |
+    "*/"  =>  Matches closing of multi-line comment =>  q1 → q0 (exited comment state) |
+ "//".* => Matches single-line comment from `//` to end of line => q0 (matched and skippedd) |
+ "\n" =>    Matches newline character => Conditional output based on state 
+ "."  => Matches any single character (generic) => Output if not in comment 
+
+
+DFA Explanation
+
+
+States:
+  q0: Normal code (outside comments)
+  q1: Inside multi-line comment (/* ... */)
+
+Transitions:
+
+  q0 --(/*)--> q1        enter multi-line commen
+  q1 --(*/)--> q0        exit multi-line comment
+  q0 --(//.*)--> q0        process single-line comment, discard
+  q0 --(any char)--> q0    output character
+  q1 --(any char)--> q1    skip character inside comment
+  q0 --(\n)--> q0        output newline
+  q1 --(\n)--> q1        skip newline in comment
+
+
+Alphabet : All ASCII characters + special sequences (`/*`, `*/`, `//`)
+
+
+2. Program Logic and Rules
+
+State Management
+
+The program uses a variable inMultiLineComment (0 or 1):
+- 0 (FALSE): Current possition is outside a multiline comment
+- 1 (TRUE):  Current posittion is inside a multiline  comment
+
+LEX Rules Explanation
+
+Rule  Lexeme  Action  Purpose 
+  "/*" => set   inMultiLineComment = 1     =>  mark start of multi-line comment 
+
+ "*/" => set    inMultiLineComment = 0 =>      mark end of multi-line comment 
+
+ //.* => skip entire match          =>          Remove single-line comments 
+
+ "\n" => output newline if not in comment   =>  preserve line structure 
+
+ Any character "."  =>  Output if not in comment      =>      preserve code outside comments 
+

@@ -1,0 +1,63 @@
+
+
+1. Regular Expressions and DFA 
+
+    Regular expression patterns
+
+ Pattern                        meaning                                     DFA State 
+
+    "/**"   =>    matches opening of documentation comment    =>  q0 → q2 (enter doc comment state) 
+    "/*"   => matches opening of regular multi line comment  =>       q0 → q1 (enter comment state) 
+    "*/"    => mmatches closing of any multi line comment =>       q1 → q0 or q2 → q0 (exit comment state) 
+    "//".* => matcches single line comment       =>        q0 (matched and skipped) 
+    \n      => matches newline character    =>  Conditional output based on state 
+    .    => matches any single character =>   Output based on state 
+
+
+ DFA Explanation
+
+States:
+  q0: normal code (outside all comments)
+  q1: inside regular multi-line comment (/* ... */)
+  q2: inside documentation comment (/** ... */)
+
+Transitions:
+  q0 --(/**)--> q2      enter documentation commeent
+  q0 --(/*)--> q1     enter regular multi-line commment
+  q1 --(*/)--> q0     exit regular multi-line comment
+  q2 --(*/)--> q0    exit documentation comment
+  q0 --(//.*)--> q0   skip single-line commment
+  
+  q0 --(any char)→ q0             output character
+  q1 --(any char)→ q1             skip character
+  q2 --(any char)→ q2             buffer character
+  
+  q0 --(\n)--→ q0                 output newline
+  q1 --(\n)--→ q1                 skip newline
+  q2 --(\n)--→ q2                 buffer newline
+
+
+ 2. Program Logic and Rules
+
+State Management
+
+The program uses multiple state flags:
+
+     Flag       Values     Meaning     
+
+ inDocComment => 0/1 => currently inside documentation comment ( /** */ ) 
+ inMultiLineComment =>  0/1 => Currently inside regular multi-line comment ( /* */ ) 
+ docBuffer[10000] => char array => buffer to accumulate documentation text 
+ docIndex => int => current position in docBuffer
+
+ LEX Rules Explanation
+
+ Rule     Lexeme            Action                              Purpose   
+
+ 1   /**     set doc comment flag, reset buffer    => Start capturing documentation |
+ 2   /*    set multi-line comment flag (if not in doc)    => Start regular comment |
+ 3   */     clear comment flag,flush doc if needed    => End of any multi-line comment |
+ 4   //.*    skip (if not in comments)    => Remove single-line comments |
+ 5   \n       output to Java file OR buffer to doc    => Handle newlines contextually |
+ 6  Any character .    Output to Java or buffer to doc    => Process characters based on state |
+

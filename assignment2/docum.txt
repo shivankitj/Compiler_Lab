@@ -1,0 +1,33 @@
+
+EXTRACTED DOCUMENTATION COMMENTS
+---
+Documentation Comment:
+/**
+
+     * This is a documentation comment
+     * It describes the sum method
+     * @param a first number
+     * @param b second number
+     * @return sum of a and b
+     */
+
+---
+Documentation Comment:
+/**
+
+     * Divides two numbers
+     * @param numerator the top number
+     * @param denominator the bottom number
+     * @return result of division
+     */
+
+---
+Documentation Comment:
+/**
+
+         * This is another documentation block
+         * Testing multiply operation
+         */
+
+
+END OF DOCUMENTATION
